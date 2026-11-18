@@ -1,0 +1,17 @@
+#!/bin/bash
+
+#!/bin/bash
+
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+APP_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+
+PYTHON="$APP_DIR/venv/bin/python"
+
+if [ ! -x "$PYTHON" ]; then
+    echo "ERROR: APPred is not installed."
+    echo "Please run ./install.sh"
+    exit 1
+fi
+
+exec "$PYTHON" "$APP_DIR/app.py" "$@"
+

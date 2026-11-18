@@ -1,0 +1,13 @@
+# Intermediate sequence-only files
+Dataset/FASTA/Positive/Training_80/positive_train
+Dataset/FASTA/Positive/Testing_20/positive_test
+Dataset/FASTA/Negative/Training_80/negative_train
+Dataset/FASTA/Negative/Testing_20/negative_test
+
+# Backup files
+*~
+*.bak
+
+# Python temporary files
+__pycache__/
+*.pyc
