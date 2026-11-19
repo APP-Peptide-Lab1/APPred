@@ -5,7 +5,7 @@
 
 APPred is a machine learning-based tool developed for the classification of anti-proliferative peptides (APPs). It uses peptide sequence-derived features and a trained XGBoost classifier to distinguish anti-proliferative peptides from negative-class peptides.
 
-This repository provides the datasets, feature-generation scripts, model-training and evaluation scripts, final trained model, and standalone application required to use and reproduce the APPred workflow.
+This repository provides the datasets, feature-generation scripts, model-training and evaluation scripts, final trained model, and standalone version required to use and reproduce the APPred workflow.
 
 ## Repository Contents
 
@@ -131,15 +131,14 @@ Model files:
 - `Final_Model/Split4_XGBoost_Model.json`
 - `Final_Model/Split4_Feature_Names.json`
 
-The model is also included in the standalone application directory.
+The model is also included in the standalone directory.
 
-## Standalone Application
+## Standalone Version
 
-A standalone implementation of APPred is provided in the `Standalone/` directory.
+A standalone version of APPred is provided in the `Standalone/` directory.
 
 It includes:
 
-- Application interface
 - Prediction script
 - Final trained XGBoost model
 - Feature-name information
@@ -154,7 +153,7 @@ For installation and usage instructions, refer to:
 
 The repository contains Python and Perl scripts.
 
-Python dependencies required by the standalone application are listed in:
+Python dependencies required by the standalone version are listed in:
 
 `Standalone/requirements.txt`
 
