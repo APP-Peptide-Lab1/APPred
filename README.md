@@ -159,29 +159,3 @@ Python dependencies required by the standalone application are listed in:
 `Standalone/requirements.txt`
 
 Additional software requirements for feature generation and model training may depend on the scripts being used.
-
-## Reproducibility
-
-To reproduce the workflow, users can:
-
-1. Access the original peptide sequences and provided data partitions.
-2. Generate or use the processed feature datasets.
-3. Train and evaluate classifiers using the supplied scripts.
-4. Use the final Split4-XGBoost model.
-5. Run the standalone application for peptide classification.
-
-The DPC + SP2 preparation scripts accept user-supplied feature files. Their input formats and usage instructions are provided through their command-line help options.
-
-## Citation
-
-If you use APPred in your research, please cite the associated publication:
-
-**[Add the final publication reference here when available.]**
-
-## Acknowledgements
-
-We acknowledge the support and contributions of the researchers and institutions involved in the development of APPred.
-
-## Contact
-
-For questions regarding the software or dataset, please contact the corresponding author or the development team.
