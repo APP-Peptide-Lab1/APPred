@@ -68,7 +68,7 @@ Example:
 Current sequence restrictions:
 
 - Minimum length: 2 amino acids
-- Maximum length: 50 amino acids
+- Maximum length: 60 amino acids
 - Only the 20 standard amino acids are accepted.
 
 ### Output

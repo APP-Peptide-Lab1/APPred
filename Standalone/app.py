@@ -81,9 +81,9 @@ def read_and_validate_fasta(input_file):
         if not sequence:
             raise ValueError(f"Empty sequence found: {peptide_id}")
 
-        if len(sequence) < 2 or len(sequence) > 50:
+        if len(sequence) < 2 or len(sequence) > 60:
             raise ValueError(
-                f"{peptide_id}: sequence length must be between 2 and 50 amino acids."
+                f"{peptide_id}: sequence length must be between 2 and 60 amino acids."
             )
 
         invalid = set(sequence) - VALID_AMINO_ACIDS
