@@ -1,0 +1,9 @@
+{
+    "Original_features": 80,
+    "Removed_all_NaN_features": [],
+    "Final_model_features": 80,
+    "Training_samples": 756,
+    "Independent_test_samples": 190,
+    "SHAP_explained_samples": 190,
+    "SHAP_features": 80
+}

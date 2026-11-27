@@ -1,0 +1,2 @@
+Accuracy,Sensitivity,Specificity,Precision,F1_score,MCC,ROC_AUC,TN,FP,FN,TP
+0.847368,0.800000,0.894737,0.883721,0.839779,0.697876,0.891690,85,10,19,76

@@ -17,8 +17,16 @@ APP_DIR = Path(__file__).resolve().parent
 SCRIPTS_DIR = APP_DIR / "scripts"
 
 FASTA_CONVERTER = SCRIPTS_DIR / "fasta2sfasta.pl"
+
 FEATURE_GENERATOR = SCRIPTS_DIR / "pro2aac_split.pl"
-PREDICTOR = SCRIPTS_DIR / "APPred_xgboost_predict.py"
+
+PREDICTOR = SCRIPTS_DIR / "APPred_random_forest_predict.py"
+
+MODEL_FILE = (
+    APP_DIR
+    / "Split4_Random_Forest_Independent_Test"
+    / "Split4_Random_Forest_trained_model.joblib"
+)
 
 RESULTS_DIR = APP_DIR / "results"
 
@@ -33,7 +41,9 @@ VALID_AMINO_ACIDS = set("ACDEFGHIKLMNPQRSTVWY")
 def read_and_validate_fasta(input_file):
 
     sequences = []
+
     current_id = None
+
     current_sequence = []
 
     with open(input_file, "r") as file:
@@ -48,6 +58,7 @@ def read_and_validate_fasta(input_file):
             if line.startswith(">"):
 
                 if current_id is not None:
+
                     sequences.append(
                         (current_id, "".join(current_sequence).upper())
                     )
@@ -55,13 +66,17 @@ def read_and_validate_fasta(input_file):
                 current_id = line[1:].strip()
 
                 if not current_id:
-                    raise ValueError("A FASTA record has an empty identifier.")
+
+                    raise ValueError(
+                        "A FASTA record has an empty identifier."
+                    )
 
                 current_sequence = []
 
             else:
 
                 if current_id is None:
+
                     raise ValueError(
                         "Invalid FASTA file: sequence found before FASTA header."
                     )
@@ -69,28 +84,39 @@ def read_and_validate_fasta(input_file):
                 current_sequence.append(line)
 
     if current_id is not None:
+
         sequences.append(
             (current_id, "".join(current_sequence).upper())
         )
 
     if not sequences:
-        raise ValueError("No peptide sequences found in the input file.")
+
+        raise ValueError(
+            "No peptide sequences found in the input file."
+        )
 
     for peptide_id, sequence in sequences:
 
         if not sequence:
-            raise ValueError(f"Empty sequence found: {peptide_id}")
+
+            raise ValueError(
+                f"Empty sequence found: {peptide_id}"
+            )
 
         if len(sequence) < 2 or len(sequence) > 60:
+
             raise ValueError(
-                f"{peptide_id}: sequence length must be between 2 and 60 amino acids."
+                f"{peptide_id}: sequence length must be between "
+                "2 and 60 amino acids."
             )
 
         invalid = set(sequence) - VALID_AMINO_ACIDS
 
         if invalid:
+
             raise ValueError(
-                f"{peptide_id}: invalid amino acid(s): {', '.join(sorted(invalid))}"
+                f"{peptide_id}: invalid amino acid(s): "
+                f"{', '.join(sorted(invalid))}"
             )
 
     return sequences
@@ -118,6 +144,7 @@ def run_command(command, working_directory):
         print(result.stderr)
 
     if result.returncode != 0:
+
         raise RuntimeError(
             f"Command failed with exit code {result.returncode}"
         )
@@ -148,6 +175,7 @@ def main():
     args = parser.parse_args()
 
     input_file = Path(args.input).resolve()
+
     output_file = Path(args.output).resolve()
 
     # ------------------------------------------------------
@@ -155,19 +183,30 @@ def main():
     # ------------------------------------------------------
 
     required_files = [
+
         FASTA_CONVERTER,
+
         FEATURE_GENERATOR,
+
         PREDICTOR,
-        APP_DIR / "Final_Split4_XGBoost_Model" / "Split4_XGBoost_Model.json",
-        APP_DIR / "Final_Split4_XGBoost_Model" / "Split4_Feature_Names.json"
+
+        MODEL_FILE
+
     ]
 
     for file_path in required_files:
+
         if not file_path.is_file():
-            raise FileNotFoundError(f"Required file not found: {file_path}")
+
+            raise FileNotFoundError(
+                f"Required file not found: {file_path}"
+            )
 
     if not input_file.is_file():
-        raise FileNotFoundError(f"Input FASTA file not found: {input_file}")
+
+        raise FileNotFoundError(
+            f"Input FASTA file not found: {input_file}"
+        )
 
     # ------------------------------------------------------
     # Validate input sequences
@@ -175,19 +214,28 @@ def main():
 
     print("\n==========================================")
     print(" APPred - Anti-proliferative Peptide Tool")
+    print(" Split4 Random Forest Model")
     print("==========================================")
 
     sequences = read_and_validate_fasta(input_file)
 
     print(f"\nInput file: {input_file}")
+
     print(f"Number of peptides: {len(sequences)}")
 
     # ------------------------------------------------------
     # Create output and temporary directories
     # ------------------------------------------------------
 
-    output_file.parent.mkdir(parents=True, exist_ok=True)
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    output_file.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    RESULTS_DIR.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
     with tempfile.TemporaryDirectory(
         prefix="APPred_",
@@ -197,8 +245,11 @@ def main():
         work_dir = Path(temporary_directory)
 
         normalized_fasta = work_dir / "input.fasta"
+
         sfasta_file = work_dir / "seq.sfasta"
+
         feature_file = work_dir / "split4_features.txt"
+
         prediction_file = work_dir / "predictions.tsv"
 
         # --------------------------------------------------
@@ -210,6 +261,7 @@ def main():
             for peptide_id, sequence in sequences:
 
                 file.write(f">{peptide_id}\n")
+
                 file.write(f"{sequence}\n")
 
         # --------------------------------------------------
@@ -229,7 +281,10 @@ def main():
         )
 
         if not sfasta_file.is_file() or sfasta_file.stat().st_size == 0:
-            raise RuntimeError("S-FASTA file was not generated.")
+
+            raise RuntimeError(
+                "S-FASTA file was not generated."
+            )
 
         # --------------------------------------------------
         # Step 2: Generate Split4 features
@@ -249,13 +304,18 @@ def main():
         )
 
         if not feature_file.is_file() or feature_file.stat().st_size == 0:
-            raise RuntimeError("Split4 feature file was not generated.")
+
+            raise RuntimeError(
+                "Split4 feature file was not generated."
+            )
 
         # --------------------------------------------------
-        # Step 3: XGBoost prediction
+        # Step 3: Random Forest prediction
         # --------------------------------------------------
 
-        print("\n[3/4] Running Split4 + XGBoost prediction...")
+        print(
+            "\n[3/4] Running Split4 + Random Forest prediction..."
+        )
 
         run_command(
             [
@@ -269,7 +329,10 @@ def main():
         )
 
         if not prediction_file.is_file() or prediction_file.stat().st_size == 0:
-            raise RuntimeError("Prediction file was not generated.")
+
+            raise RuntimeError(
+                "Prediction file was not generated."
+            )
 
         # --------------------------------------------------
         # Step 4: Convert TSV results into CSV
@@ -279,10 +342,16 @@ def main():
 
         with open(prediction_file, "r", newline="") as infile:
 
-            reader = csv.DictReader(infile, delimiter="\t")
+            reader = csv.DictReader(
+                infile,
+                delimiter="\t"
+            )
 
             if not reader.fieldnames:
-                raise RuntimeError("Prediction file has no column headers.")
+
+                raise RuntimeError(
+                    "Prediction file has no column headers."
+                )
 
             with open(output_file, "w", newline="") as outfile:
 
@@ -292,6 +361,7 @@ def main():
                 )
 
                 writer.writeheader()
+
                 writer.writerows(reader)
 
     # ------------------------------------------------------
@@ -299,9 +369,15 @@ def main():
     # ------------------------------------------------------
 
     print("\n==========================================")
+
     print(" APPred prediction completed successfully")
+
+    print(" Model: Split4 Random Forest")
+
     print("==========================================")
+
     print(f"Number of peptides: {len(sequences)}")
+
     print(f"Output file: {output_file}")
 
 
@@ -312,9 +388,15 @@ def main():
 if __name__ == "__main__":
 
     try:
+
         main()
 
     except Exception as error:
 
-        print("\nERROR:", error, file=sys.stderr)
+        print(
+            "\nERROR:",
+            error,
+            file=sys.stderr
+        )
+
         sys.exit(1)
